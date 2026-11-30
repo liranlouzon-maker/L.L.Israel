@@ -12,6 +12,8 @@
   }
   const form = document.getElementById('quote-form');
   if (!form) return;
+  // Keep the chosen form language when returning to the main website.
+  try { localStorage.setItem('ll-lang', document.documentElement.lang); } catch (_) {}
   const copy = JSON.parse(form.dataset.copy);
   const loadedAt = Date.now();
   const endpoint = 'https://script.google.com/macros/s/AKfycby_Cnt7Y1mxcPiZrs0yIa2KIYF20xD1hJNxOwBR15D5nJIC4JKyIFmtMOEJLqpxR7-yzQ/exec';
