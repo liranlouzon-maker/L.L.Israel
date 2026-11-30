@@ -194,8 +194,8 @@ const TRANSLATIONS = {
     "aria_10": "Close",
     "home_title1": "Professional Operations.",
     "home_title2": "Personal Service.",
-    "home_intro": "LLISR provides executive protection and secure transportation in Israel. For projects abroad, we offer physical security consulting, risk assessments and protection planning, with local support coordinated according to the destination and scope.",
-    "home_primary": "Discuss Your Security Needs",
+    "home_intro": "Executive protection and secure transportation in Israel. Physical security consulting, risk assessments and protection planning for projects abroad, with local support coordinated around your destination and needs.",
+    "home_primary": "Arrange an Initial Consultation",
     "home_secondary": "Explore Security Services",
     "home_services": "Protection, Consulting & Secure Travel",
     "home_israel": "Executive Protection in Israel",
@@ -351,8 +351,8 @@ const TRANSLATIONS = {
     "a11y_toggle_label": "פתח תפריט נגישות",
     "home_title1": "אמינות, מקצוענות",
     "home_title2": "ויחס אישי.",
-    "home_intro": "LLISR מספקת ייעוץ ביטחוני בישראל ובחו״ל. אנו מתמחים בפתרונות לאבטחה פיזית, לוגיסטיקה ותפעול, ומבצעים הערכות סיכונים, סקרים, השוואת ספקים ותכנון אבטחה במגוון תחומים.",
-    "home_primary": "ספרו לנו על צורכי האבטחה",
+    "home_intro": "אבטחת אישים ונסיעות מאובטחות בישראל. ייעוץ ביטחוני, הערכות סיכונים ותכנון אבטחה לפרויקטים בחו״ל. אנו מתאמים פתרונות אבטחה, לוגיסטיקה ותפעול בהתאם לצרכים שלכם.",
+    "home_primary": "לתיאום שיחת ייעוץ ראשונית",
     "home_secondary": "לשירותי האבטחה",
     "home_services": "אבטחה, ייעוץ ונסיעות מאובטחות",
     "home_israel": "אבטחת אישים בישראל",
@@ -554,7 +554,7 @@ const TRANSLATIONS = {
     "home_title1": "Opérations professionnelles.",
     "home_title2": "Service personnalisé.",
     "home_intro": "LLISR propose la protection rapprochée et le transport sécurisé en Israël. À l’étranger, nous assurons le conseil en sûreté, l’analyse des risques et la planification de la protection, avec un accompagnement local coordonné selon la destination et le périmètre convenu.",
-    "home_primary": "Présentez vos besoins de sécurité",
+    "home_primary": "Demander un premier entretien",
     "home_secondary": "Découvrir nos services",
     "home_services": "Protection, conseil et déplacements sécurisés",
     "home_israel": "Protection rapprochée en Israël",
@@ -756,7 +756,7 @@ const TRANSLATIONS = {
     "home_title1": "Operaciones profesionales.",
     "home_title2": "Atención personalizada.",
     "home_intro": "LLISR ofrece protección personal y transporte seguro en Israel. Para proyectos en el extranjero, ofrecemos consultoría de seguridad física, evaluación de riesgos y planificación de la protección, con apoyo local coordinado según el destino y el alcance acordado.",
-    "home_primary": "Cuéntenos sus necesidades de seguridad",
+    "home_primary": "Solicitar una consulta inicial",
     "home_secondary": "Explorar los servicios",
     "home_services": "Protección, consultoría y viajes seguros",
     "home_israel": "Protección personal en Israel",
@@ -849,6 +849,8 @@ function setLang(code) {
     const target = new URL(link.getAttribute('href'), window.location.href);
     if (target.origin !== window.location.origin || !/\.html$/.test(target.pathname)) return;
     if (/\/(fr|es)(-|\.html$)/.test(target.pathname)) return;
+    if (target.pathname.endsWith('/request-quote.html') && code === 'he') target.pathname = target.pathname.replace('request-quote.html', 'he-request-quote.html');
+    else if (target.pathname.endsWith('/he-request-quote.html') && code !== 'he') target.pathname = target.pathname.replace('he-request-quote.html', 'request-quote.html');
     if (code === 'he') target.searchParams.set('lang', 'he');
     else target.searchParams.delete('lang');
     link.href = target.href;

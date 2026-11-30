@@ -1,6 +1,15 @@
 /* LLISR: a request for a human-reviewed proposal; no prices or booking checkout. */
 (() => {
   'use strict';
+  const requestedLanguage = new URLSearchParams(location.search).get('lang');
+  if (requestedLanguage === 'he' && location.pathname.endsWith('/request-quote.html')) {
+    const target = new URL('he-request-quote.html', location.href);
+    target.search = location.search;
+    target.searchParams.delete('lang');
+    target.hash = location.hash;
+    location.replace(target.href);
+    return;
+  }
   const form = document.getElementById('quote-form');
   if (!form) return;
   const copy = JSON.parse(form.dataset.copy);
@@ -13,7 +22,7 @@
   const error = get('quote-error');
   // One-use, same-tab handoff. Never put contact details in URLs or localStorage.
   const handoffKey = 'll-quote-language-handoff';
-  const languagePaths = new Set(['/request-quote.html', '/fr-request-quote.html', '/es-request-quote.html']);
+  const languagePaths = new Set(['/request-quote.html', '/fr-request-quote.html', '/es-request-quote.html', '/he-request-quote.html']);
   const fields = [...form.querySelectorAll('input[id], textarea[id], select[id]')];
   function restoreLanguageHandoff() {
     try {
@@ -54,7 +63,8 @@
       }
     });
   });
-  const selected = () => boxes.filter(box => box.checked).map(box => ({
+  const detailed = () => get('request-mode').value === 'detailed';
+  const selected = () => (detailed() ? boxes : []).filter(box => box.checked).map(box => ({
     id: box.value, label: box.dataset.label, quantity: get(`qty-${box.value}`).value
   }));
   const textNode = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el; };
@@ -63,14 +73,28 @@
     return get('flexible').checked ? `${copy.flex}${dates ? ` (${dates})` : ''}` : dates || copy.pending;
   }
   function refresh() {
+    const isDetailed = detailed();
+    form.classList.toggle('quote-mode-short', !isDetailed);
+    get('quote-short').setAttribute('aria-pressed', String(!isDetailed));
+    get('quote-detailed').setAttribute('aria-pressed', String(isDetailed));
+    get('quote-service-options').hidden = !isDetailed;
+    get('quote-service-options').querySelectorAll('input, textarea').forEach(field => { field.disabled = !isDetailed; });
+    get('quote-destination').hidden = !isDetailed;
+    get('quote-destination').disabled = !isDetailed;
+    get('quote-company').hidden = !isDetailed;
+    get('company').disabled = !isDetailed;
+    get('email').required = isDetailed;
+    const phoneValid = /^[+()\d\s.-]+$/.test(get('phone').value.trim()) && get('phone').value.replace(/\D/g, '').length >= 7;
+    get('phone').setCustomValidity(!isDetailed && !get('email').value.trim() && !phoneValid ? copy.contacterror : '');
+    if (!button.disabled) button.textContent = !isDetailed && !get('email').value.trim() && phoneValid ? copy.whatsend : isDetailed ? copy.send : copy.shortsend;
     const items = selected();
-    ['name', 'country'].forEach(id => get(id).setCustomValidity(get(id).value.trim() ? '' : `${copy[id]}: ${copy.pending}`));
+    ['name', 'country'].forEach(id => get(id).setCustomValidity(get(id).value.trim() || (id === 'country' && !isDetailed) ? '' : `${copy[id]}: ${copy.pending}`));
     boxes[0].setCustomValidity('');
-    get('activity').setCustomValidity(items.length || get('activity').value.trim() || get('service-notes').value.trim() ? '' : copy.validation);
+    get('activity').setCustomValidity(items.length || get('activity').value.trim() || (isDetailed && get('service-notes').value.trim()) ? '' : copy.validation);
     boxes.forEach(box => {
       get(`q-${box.value}`).hidden = !box.checked;
-      get(`qty-${box.value}`).disabled = !box.checked;
-      get(`qty-${box.value}`).required = box.checked;
+      get(`qty-${box.value}`).disabled = !isDetailed || !box.checked;
+      get(`qty-${box.value}`).required = isDetailed && box.checked;
     });
     const other = items.some(item => item.id === 'other');
     get('other-wrap').hidden = !other;
@@ -78,7 +102,7 @@
     get('other-detail').required = other;
     get('other-detail').setCustomValidity(other && !get('other-detail').value.trim() ? copy.othererror : '');
     const flexible = get('flexible').checked;
-    get('start').required = get('end').required = !flexible;
+    get('start').required = get('end').required = isDetailed && !flexible;
     get('end').min = get('start').value;
     get('end').setCustomValidity(get('start').value && get('end').value && get('end').value < get('start').value ? copy.enderror : '');
     summary.replaceChildren();
@@ -114,12 +138,13 @@
     });
   }
   function message() {
+    if (!detailed()) return `${copy.shortsummary}\n\n${get('activity').value.trim()}`;
     const lines = [copy.summarytitle,'',...(get('activity').value.trim() ? [`${copy.activity}:`, get('activity').value.trim(), ''] : []),...(get('service-notes').value.trim() ? [`${copy.service_notes}:`, get('service-notes').value.trim(), ''] : []),...selected().map(item => `${item.quantity} × ${item.label}${item.id === 'other' ? `: ${get('other-detail').value.trim()}` : ''}`),'',`${copy.country}: ${get('country').value.trim()}`,`${copy.city}: ${get('city').value.trim() || '—'}`,`${copy.dates}: ${datesText()}`];
     if (get('notes').value.trim()) lines.push('',`${copy.hours}:`,get('notes').value.trim());
     return lines.join('\n');
   }
   function contactMessage() {
-    return `${message()}\n\n${copy.name}: ${get('name').value.trim()}\n${copy.email}: ${get('email').value.trim()}\n${copy.phone}: ${get('phone').value.trim() || '—'}\n${copy.company}: ${get('company').value.trim() || '—'}`;
+    return `${message()}\n\n${copy.name}: ${get('name').value.trim()}\n${copy.email}: ${get('email').value.trim()}\n${copy.phone}: ${get('phone').value.trim() || '—'}${detailed() ? `\n${copy.company}: ${get('company').value.trim() || '—'}` : ''}`;
   }
   function showFallback() {
     const body = contactMessage();
@@ -132,6 +157,11 @@
   form.addEventListener('submit', async event => {
     event.preventDefault(); refresh();
     if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (!detailed() && !get('email').value.trim()) {
+      showFallback();
+      window.open(get('quote-whatsapp').href, '_blank', 'noopener');
+      return;
+    }
     const data = new FormData(form);
     // The established inquiry endpoint reads message, name, email, phone and consent.
     // Put the whole service request in message so it is retained by the current Sheet.
@@ -157,6 +187,7 @@
     } finally {
       clearTimeout(timeout); button.disabled = false; button.textContent = copy.send;
       form.removeAttribute('aria-busy');
+      refresh();
     }
   });
   get('quote-edit').addEventListener('click', () => {
@@ -164,9 +195,12 @@
     get('quote-error').hidden = true; get('quote-fallback').hidden = true;
     get('activity').focus();
   });
+  get('quote-short').addEventListener('click', () => { get('request-mode').value = 'short'; refresh(); });
+  get('quote-detailed').addEventListener('click', () => { get('request-mode').value = 'detailed'; refresh(); });
   const params = new URLSearchParams(location.search);
   const initial = (params.get('services') || params.get('service') || '').split(',');
   boxes.forEach(box => { box.checked = initial.includes(box.value); });
+  if (boxes.some(box => box.checked)) get('request-mode').value = 'detailed';
   restoreLanguageHandoff();
   refresh();
 })();

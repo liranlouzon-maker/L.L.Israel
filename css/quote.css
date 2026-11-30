@@ -7,3 +7,13 @@
 @media(max-width:850px){.quote-layout{grid-template-columns:1fr}.quote-summary{position:static}.quote-intro{padding-top:32px}}@media(max-width:480px){.quote-shell{padding:0 16px 40px}.quote-services,.quote-two{grid-template-columns:1fr}.quote-block,.quote-summary{padding:18px}.quote-choice{min-height:48px}.quote-page .service-page-header{padding-inline:16px}}
 
 .quote-services-heading{font-size:1.1rem;margin:24px 0 8px}.quote-service-notes{margin-bottom:20px}
+
+.quote-mode{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.quote-mode button{border:1px solid #b9b3a7;border-radius:6px;padding:12px 20px;font:inherit;min-height:48px;color:#111;background:#fff;cursor:pointer}
+.quote-mode button[aria-pressed=true]{background:var(--color-primary,#142b43);color:#fff;border-color:var(--color-primary,#142b43)}
+.quote-mode-short{max-width:760px}
+.quote-mode-short .quote-layout{grid-template-columns:minmax(0,1fr);gap:0}
+.quote-mode-short .quote-summary{position:static;border:0;background:transparent;padding:0}
+.quote-mode-short .quote-summary h2,.quote-mode-short #request-summary,.quote-mode-short .quote-summary>p.quote-help{display:none}
+.quote-mode-short .quote-block legend{font-size:1.1rem}
+.quote-page[dir=rtl] .quote-intro h1,[dir=rtl] .quote-intro h1{letter-spacing:normal}
