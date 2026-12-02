@@ -20,7 +20,7 @@
 /* Keep the verse small, above the main content in the upper corner. */
 .minimal-home .welcome-hero {position:relative;}
 .minimal-home .welcome-content .hero-scripture {
- position:absolute;top:6.5rem;right:clamp(1.25rem,4vw,4rem);left:auto;
+ position:absolute;top:7.5rem;right:clamp(1.25rem,4vw,4rem);left:auto;
  width:min(260px,calc(100% - 2.5rem));margin:0;text-shadow:none;
 }
 .minimal-home .welcome-content .hero-scripture-copy {text-align:right;}
@@ -30,7 +30,7 @@
 [dir="rtl"] .minimal-home .welcome-content .hero-scripture-copy {text-align:left;}
 @media(max-width:600px){
  .minimal-home .welcome-hero {padding-top:12rem;}
- .minimal-home .welcome-content .hero-scripture {top:6.25rem;width:230px;}
+ .minimal-home .welcome-content .hero-scripture {top:7rem;width:230px;}
 }
 
 .minimal-home .welcome-hero {
