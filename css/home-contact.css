@@ -32,3 +32,25 @@
  .minimal-home .welcome-hero {padding-top:12rem;}
  .minimal-home .welcome-content .hero-scripture {top:6.25rem;width:230px;}
 }
+
+.minimal-home .welcome-hero {
+  padding-bottom: clamp(13rem, 26vw, 20rem);
+  background-color: #f5f3ee;
+  background-image:
+    linear-gradient(to bottom, #f5f3ee, transparent 26%),
+    radial-gradient(ellipse 55% 77% at 50% 5%, rgba(245, 243, 238, .97) 44%, rgba(245, 243, 238, .92) 69%, rgba(245, 243, 238, .35) 88%, transparent 100%),
+    url("../images/home-security-hero-desktop.webp");
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+@media (max-width: 700px) {
+  .minimal-home .welcome-hero {
+    padding-bottom: calc(50vw + 1.5rem);
+    background-image:
+      linear-gradient(to bottom, #f5f3ee, rgba(245, 243, 238, 0) 45%),
+      url("../images/home-security-hero.webp");
+    background-size: 100% 56.25vw;
+  }
+}
